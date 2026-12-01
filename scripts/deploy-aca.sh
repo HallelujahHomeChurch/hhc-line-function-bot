@@ -666,6 +666,15 @@ substitutions.update(
 
 text = Path(os.environ["BOT_MANIFEST_TEMPLATE"]).read_text()
 transport_env = []
+import re
+booking_accounts = json.loads(os.environ.get("BOOKING_RELAY_BOT_IDS") or "{}")
+if not isinstance(booking_accounts, dict) or set(booking_accounts) - {"venue","vehicle"} or any(not isinstance(value,str) or not re.fullmatch(r"U[0-9a-f]{32}",value) for value in booking_accounts.values()) or len(set(booking_accounts.values())) != len(booking_accounts):
+    raise SystemExit("Invalid booking relay identity configuration")
+for profile, destination in booking_accounts.items():
+    prefix = "BOOKING_" + profile.upper()
+    transport_env.extend([(prefix + "_BOT_ID","value",destination),
+                          (prefix + "_CHANNEL_SECRET","secretRef","booking-"+profile+"-channel-secret")])
+
 if os.environ["OPERATIONS_PRIVATE_BASE_URL"]:
     transport_env.extend([
         ("OPERATIONS_PRIVATE_BASE_URL", "value", os.environ["OPERATIONS_PRIVATE_BASE_URL"]),

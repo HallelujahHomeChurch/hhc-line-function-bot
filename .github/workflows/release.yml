@@ -74,6 +74,7 @@ jobs:
       receipt_id: ${{ steps.assurance_artifact.outputs.artifact-id }}
       dapr_enabled: ${{ steps.release_outputs.outputs.dapr_enabled }}
     env:
+      BOOKING_RELAY_BOT_IDS: ${{ vars.BOOKING_RELAY_BOT_IDS }}
       ACR_NAME: alive
       ACR_LOGIN_SERVER: alive.azurecr.io
       IMAGE_REPOSITORY: alive/hhc-line-function-bot

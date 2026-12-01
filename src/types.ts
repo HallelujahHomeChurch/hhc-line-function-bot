@@ -343,8 +343,16 @@ export interface WikipediaConfig {
   timeoutMs: number;
 }
 
+export type BookingRelay = {
+  profile: "vehicle" | "venue";
+  botId: string;
+  secret: string;
+  deployment: "hhc-line-function-bot" | "hhc-line-function-bot-test";
+};
+
 export interface AppConfig {
   lineHarnessHandoff?: boolean;
+  bookingRelays?: BookingRelay[];
   redisRecoveryCutoffMs?: number;
   serviceName: string;
   host: string;
