@@ -1,11 +1,14 @@
+import type { BookingRelay } from "../../types.js";
 import type { FastifyInstance } from "fastify";
 import { verifyLineSignature } from "../../line-signature.js";
 
-const origin =
-  "https://hhc-line-harness-api.internal.gentleriver-81abd7bc.eastasia.azurecontainerapps.io";
+const targets = {
+  "hhc-line-function-bot":
+    "https://hhc-line-harness-api.internal.gentleriver-81abd7bc.eastasia.azurecontainerapps.io",
+  "hhc-line-function-bot-test":
+    "https://hhc-line-harness-api-test.internal.gentleriver-81abd7bc.eastasia.azurecontainerapps.io"
+} as const;
 const kinds = ["vehicle", "venue"] as const;
-export type BookingRelay = { profile: (typeof kinds)[number]; botId: string; secret: string };
-
 export function loadBookingRelays(
   env: NodeJS.ProcessEnv,
   reservedSecrets: string[]
@@ -25,7 +28,10 @@ export function loadBookingRelays(
       relays.some((r) => r.secret === secret || r.botId === botId)
     )
       throw Error("Invalid booking relay identity");
-    relays.push({ profile, botId, secret });
+    const app = env.CONTAINER_APP_NAME;
+    if (app !== "hhc-line-function-bot" && app !== "hhc-line-function-bot-test")
+      throw Error("Invalid booking relay deployment");
+    relays.push({ profile, botId, secret, deployment: app });
   }
   return relays;
 }
@@ -58,7 +64,7 @@ export function registerBookingRelays(
         return reply.code(400).send({ ok: false, error: "invalid_webhook" });
       }
       try {
-        const response = await forward(origin + path, {
+        const response = await forward(targets[relay.deployment] + path, {
           method: "POST",
           body: Uint8Array.from(body),
           headers: { "content-type": "application/json", "x-line-signature": signature },
