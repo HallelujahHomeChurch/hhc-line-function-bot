@@ -1,3 +1,4 @@
+import { loadBookingRelays } from "./transport/line/booking-relay.js";
 import { readAssetWorkloadAuth } from "./clients/asset-workload.js";
 import { validateInternalServiceOrigin } from "./clients/internal-origin.js";
 import { recoveryCutoff } from "./application/recovery/redis-recovery.js";
@@ -303,6 +304,12 @@ export function loadConfigFromEnv(env: NodeJS.ProcessEnv): AppConfig {
   const normalizedProfiles = profiles.map((profile) =>
     normalizeProfile(profile, env, profileDirectory)
   );
+  if (
+    normalizedProfiles.some((profile) =>
+      ["booking-venue", "booking-vehicle"].includes(profile.name)
+    )
+  )
+    throw new Error("Booking channels require dedicated relay configuration");
   assertSharedAccountLinkProvider(normalizedProfiles);
   validateProviderPolicy(normalizedProfiles, llmProvider);
   validateAccessConfig(normalizedProfiles, env);
@@ -354,6 +361,10 @@ export function loadConfigFromEnv(env: NodeJS.ProcessEnv): AppConfig {
     throw new Error("AUDIT_TOKEN is required when audit dispatch is enabled");
   }
   return {
+    bookingRelays: loadBookingRelays(
+      env,
+      normalizedProfiles.map((profile) => profile.channelSecret)
+    ),
     serviceName: env.SERVICE_NAME || "hhc-line-function-bot",
     lineHarnessHandoff: readBool(env.LINE_HARNESS_HANDOFF, false),
     host: env.HOST || "0.0.0.0",

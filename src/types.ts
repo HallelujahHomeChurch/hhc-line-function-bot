@@ -345,6 +345,7 @@ export interface WikipediaConfig {
 
 export interface AppConfig {
   lineHarnessHandoff?: boolean;
+  bookingRelays?: { profile: "vehicle" | "venue"; botId: string; secret: string }[];
   redisRecoveryCutoffMs?: number;
   serviceName: string;
   host: string;

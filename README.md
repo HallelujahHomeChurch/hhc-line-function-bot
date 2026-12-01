@@ -715,3 +715,18 @@ provider work. Live job capacity and savings remain unverified.
 ### Verified Asset readiness compatibility
 
 The Asset reader accepts optional version-1 `processingReadiness` and `safetyEvidence` before workload transport is enabled. Unknown/null versions, states or contradictory lifecycle metadata fail closed. LINE requires actual malware-scan evidence and the existing nonempty signature; trusted bulletin derivation is never a scan substitute. Legacy responses without these optional fields keep their existing validation. This is a reader-only follow-up to the default-off workload transport; no runtime setting is enabled. Producer candidate: Asset AS4 `498165f1231ff6082c33d2ebcfc5b5d7aabd13ab`. Live principal, renewal and lifecycle acceptance remain rollout gates.
+
+### Dedicated booking accounts
+
+The vehicle and venue accounts use separate signed relays at
+`/api/line/webhook/booking-vehicle` and `/api/line/webhook/booking-venue`.
+Each requires its own versioned `BOOKING_VEHICLE_CHANNEL_SECRET` and
+`BOOKING_VEHICLE_BOT_ID`, or the corresponding `BOOKING_VENUE_*` pair.
+An absent pair leaves that endpoint disabled. The relay verifies the raw body
+signature and configured destination before forwarding the unchanged signed
+batch to the matching private Harness endpoint. It requires no reply token
+credential. Resource admission, binding, replies, and optional LIFF journeys
+belong to the corresponding Harness profile. Configure and verify each
+recipient independently before assigning its LINE Developers webhook.
+
+Release configuration uses the protected environment variable `BOOKING_RELAY_BOT_IDS` with a JSON object mapping each enabled `vehicle` or `venue` to its destination Bot ID. Before enabling a route, bind its ACA secret reference `booking-vehicle-channel-secret` or `booking-venue-channel-secret` to the same pinned version of the corresponding Harness signing secret. Remove its entry to close the route independently.

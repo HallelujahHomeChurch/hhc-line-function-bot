@@ -1,3 +1,4 @@
+import { registerBookingRelays } from "./booking-relay.js";
 import { registerHTTPDiagnostics } from "../../observability/http-diagnostics.js";
 import { registerSearchSettingsRoutes } from "../../search-settings/http-routes.js";
 import type { SearchSettingsStore } from "../../search-settings/contracts.js";
@@ -275,6 +276,7 @@ export function createApp(config: AppConfig, deps: AppDependencies): FastifyInst
   });
 
   registerHealthRoutes(app, config, diagnostics);
+  registerBookingRelays(app, config.bookingRelays ?? []);
   if (!config.lineHarnessHandoff && deps.searchSettings && config.mediaSync) {
     registerSearchSettingsRoutes(app, {
       store: deps.searchSettings,

@@ -132,6 +132,9 @@ paths:
         batch is acknowledged only after its accepted events have been handled; invalid signatures
         or bodies are rejected, and retryable dependency failures return 503. Reply tokens and event
         content are processed but are not retained in this API contract.
+        When configured, booking-vehicle and booking-venue are dedicated signed relays. Each
+        checks its expected destination Bot ID, then forwards the original bytes to its own
+        Harness webhook. An unconfigured booking profile returns 404.
       tags: [Public]
       x-hhc-visibility: public
       x-hhc-callers: [LINE]
